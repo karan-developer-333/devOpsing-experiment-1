@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Commits - <%= repo %></title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="logo">⚡ Rollback Dashboard</a>
+      <div class="nav-right">
+        <img src="<%= user.avatar %>" alt="avatar" class="avatar">
+        <span class="username"><%= user.name %></span>
+        <a href="/logout" class="btn-logout">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" data-default-branch="<%= defaultBranch %>">
+    <div class="repo-header-section">
+      <a href="/" class="back-link">← Back to repos</a>
+      <h1><%= owner %>/<%= repo %></h1>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <% if (commits.length === 0) { %>
+      <div class="empty-state">No commits found</div>
+    <% } else { %>
+      <div class="commit-list">
+        <% commits.forEach(function(commit) { %>
+          <div class="commit-card" data-sha="<%= commit.sha %>">
+            <div class="commit-info">
+              <div class="commit-msg"><%= commit.message.split('\n')[0] %></div>
+              <div class="commit-meta">
+                <span><%= commit.author %></span>
+                <span><%= new Date(commit.date).toLocaleString() %></span>
+              </div>
+            </div>
+            <div class="commit-actions">
+              <code class="sha-short"><%= commit.sha.substring(0, 7) %></code>
+              <button class="btn-rollback" onclick="rollback('<%= owner %>', '<%= repo %>', '<%= commit.sha %>')">
+                Rollback
+              </button>
+              <button class="btn-revert" onclick="revert('<%= owner %>', '<%= repo %>', '<%= commit.sha %>')">
+                Revert
+              </button>
+              <a href="<%= commit.html_url %>" target="_blank" class="btn-link">View</a>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <div class="pagination">
+        <% if (pagination.prev) { %>
+          <a href="/repos/<%= owner %>/<%= repo %>?page=<%= pagination.prev %>" class="btn-page">← Previous</a>
+        <% } %>
+        <span class="page-info">Page <%= currentPage %></span>
+        <% if (pagination.next) { %>
+          <a href="/repos/<%= owner %>/<%= repo %>?page=<%= pagination.next %>" class="btn-page">Next →</a>
+        <% } %>
+      </div>
+    <% } %>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    async function rollback(owner, repo, sha) {
+      if (!confirm("Force rollback to " + sha.substring(0, 7) + "? This will rewrite history.")) return;
+      const branch = document.querySelector("main").dataset.defaultBranch;
+      try {
+        const res = await fetch("/api/repos/" + owner + "/" + repo + "/rollback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ commit: sha, branch }),
+        });
+        const data = await res.json();
+        const msg = res.ok
+          ? (data.workflowInstalled ? "Rollback action installed! Rolling back..." : "Rollback triggered!")
+          : data.error;
+        showToast(msg, res.ok);
+        if (res.ok) setTimeout(() => location.reload(), 1500);
+      } catch (e) {
+        showToast("Request failed", false);
+      }
+    }
+
+    async function revert(owner, repo, sha) {
+      if (!confirm("Create revert commit for " + sha.substring(0, 7) + "?")) return;
+      const branch = document.querySelector("main").dataset.defaultBranch;
+      try {
+        const res = await fetch("/api/repos/" + owner + "/" + repo + "/revert", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ commit: sha, branch }),
+        });
+        const data = await res.json();
+        const msg = res.ok
+          ? (data.workflowInstalled ? "Rollback action installed! Reverting..." : "Revert triggered!")
+          : data.error;
+        showToast(msg, res.ok);
+        if (res.ok) setTimeout(() => location.reload(), 1500);
+      } catch (e) {
+        showToast("Request failed", false);
+      }
+    }
+
+    function showToast(message, success) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.className = "toast " + (success ? "success" : "error");
+      setTimeout(() => { toast.className = "toast hidden"; }, 3000);
+    }
+  </script>
+</body>
+</html>

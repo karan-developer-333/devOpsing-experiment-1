@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rollback Dashboard - Login</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="login-page">
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-icon">⚡</div>
+      <h1>Rollback Dashboard</h1>
+      <p>Autonomous rollback system powered by GitHub Actions</p>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <a href="/auth/github" class="btn-github">
+        <svg class="github-icon" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 1.29-.27l.11-.03c1.08-.05 2.01.55 2.37.67.35.12.7.05 1.08-.05.38.12.87.12 1.26.02.42-.12 1.17-.21 1.17-.21s.67.21 1.29.27c.03.05.67.21 1.29.27.72.07 1.36.27 1.78.52.42.25.68.52.68.87 0 .42-.12.95-.27 1.37-.2.52-.48.94-.72 1.21-.15.38-.28.78-.28 1.28 0 2.01.09 3.71 1.08 4.2.12.06.24.11.36.17.08.04.16.08.24.12.08.04.16.08.24.12.08.04.16.08.24.12.08.04.16.08.24.12.08.04.16.08.24.12.08.04.16.08.24.12.08.04.16.08.24.12.08.04.16.08.24.12.08.04.16.08.24.12.08.04.16.08.24.12.08.04.16.08.24.12z"/>
+        </svg>
+        Connect with GitHub
+      </a>
+
+      <p class="login-note">Sign in with your GitHub account to manage repos</p>
+    </div>
+  </div>
+</body>
+</html>

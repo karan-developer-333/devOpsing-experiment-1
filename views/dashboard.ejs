@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rollback Dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/dashboard" class="logo">⚡ Rollback Dashboard</a>
+      <div class="nav-right">
+        <img src="<%= user.avatar %>" alt="avatar" class="avatar">
+        <span class="username"><%= user.name %></span>
+        <a href="/logout" class="btn-logout">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>Your Repositories</h1>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <% if (repos.length === 0) { %>
+      <div class="empty-state">No repositories found</div>
+    <% } else { %>
+      <div class="repo-grid">
+        <% repos.forEach(function(repo) { %>
+          <a href="/repos/<%= repo.owner %>/<%= repo.name %>" class="repo-card">
+            <div class="repo-header">
+              <span class="repo-name"><%= repo.name %></span>
+              <% if (repo.private) { %>
+                <span class="badge private">Private</span>
+              <% } else { %>
+                <span class="badge public">Public</span>
+              <% } %>
+              <% if (repo.fork) { %>
+                <span class="badge fork">Fork</span>
+              <% } %>
+            </div>
+            <p class="repo-desc"><%= repo.description || "No description" %></p>
+            <div class="repo-meta">
+              <span><%= repo.stargazers_count %> ★</span>
+              <span>Updated: <%= new Date(repo.updated_at).toLocaleDateString() %></span>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+  </main>
+</body>
+</html>
